@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab Suspension</title>
+    <link rel="stylesheet" href="../common/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Tab Suspension</strong>
+      <button id="open-options" class="icon" title="Settings">⚙</button>
+    </header>
+
+    <section class="current">
+      <div id="current-title" class="title"></div>
+      <div class="row">
+        <button id="suspend-current" class="primary">Suspend tab</button>
+        <button id="suspend-group">Suspend group</button>
+        <button id="suspend-others">Suspend others</button>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="protect-current" />
+        Never auto-suspend this tab
+      </label>
+      <div id="auto-status" class="muted small"></div>
+    </section>
+
+    <section id="groups-section" hidden>
+      <h2>Groups in this window</h2>
+      <ul id="groups" class="list"></ul>
+    </section>
+
+    <section>
+      <h2>Tabs in this window</h2>
+      <ul id="tabs" class="list"></ul>
+    </section>
+  </body>
+</html>

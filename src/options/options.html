@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab Suspension settings</title>
+    <link rel="stylesheet" href="../common/base.css" />
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Tab Suspension</h1>
+      <p class="muted">
+        Suspended tabs are discarded with the browser's native API: they stay in the tab bar and
+        reload automatically when you switch to them.
+      </p>
+
+      <fieldset>
+        <legend>Automatic suspension</legend>
+        <label class="check">
+          <input type="checkbox" id="autoSuspendEnabled" />
+          Suspend tabs that have not been used for a while
+        </label>
+        <label class="field">
+          Idle period
+          <span><input type="number" id="idleMinutes" min="1" max="10080" step="1" /> minutes</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="skipPinned" />
+          Never auto-suspend pinned tabs
+        </label>
+        <label class="check">
+          <input type="checkbox" id="skipAudible" />
+          Never auto-suspend tabs playing audio
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Never auto-suspend these sites</legend>
+        <p class="muted">One hostname per line. An entry also covers its subdomains.</p>
+        <textarea id="whitelist" rows="6" placeholder="mail.google.com&#10;example.org"></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>Keyboard shortcuts</legend>
+        <p class="muted">
+          Defaults: <kbd>Alt+Shift+S</kbd> suspends the current tab, <kbd>Alt+Shift+G</kbd> its
+          group.
+        </p>
+        <button id="shortcuts">Change shortcuts…</button>
+      </fieldset>
+
+      <p id="saved" class="muted" aria-live="polite"></p>
+    </main>
+  </body>
+</html>

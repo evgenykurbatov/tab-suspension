@@ -1,0 +1,16 @@
+{
+  "name": "tab-suspension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extensions that suspend tabs using the native tab discarding API.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "build:chromium": "node scripts/build.mjs chromium",
+    "pack:chromium": "node scripts/build.mjs chromium --zip",
+    "test:chromium": "npm run build:chromium && node scripts/smoke-chromium.mjs"
+  }
+}
