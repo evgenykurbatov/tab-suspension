@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Suspension",
+  "short_name": "Tab Suspension",
+  "version": "0.1.0",
+  "description": "Suspend (discard) tabs with the browser's native API: single tabs, whole tab groups, or automatically after an idle period.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tab-suspension@evgenykurbatov",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "permissions": ["tabs", "tabGroups", "storage", "alarms", "contextMenus"],
+  "background": {
+    "scripts": ["background/main.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Tab Suspension",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "commands": {
+    "suspend-tab": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Suspend the current tab"
+    },
+    "suspend-group": {
+      "suggested_key": { "default": "Alt+Shift+G" },
+      "description": "Suspend all tabs in the current tab's group"
+    },
+    "suspend-others": {
+      "description": "Suspend all other tabs in the current window"
+    }
+  }
+}

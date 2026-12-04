@@ -11,6 +11,11 @@
     "icons": "node scripts/make-icons.mjs",
     "build:chromium": "node scripts/build.mjs chromium",
     "pack:chromium": "node scripts/build.mjs chromium --zip",
-    "test:chromium": "npm run build:chromium && node scripts/smoke-chromium.mjs"
+    "test:chromium": "npm run build:chromium && node scripts/smoke/chromium.mjs",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "pack:firefox": "node scripts/build.mjs firefox --zip",
+    "lint:firefox": "npm run build:firefox && npx --yes web-ext@10.8.0 lint --source-dir dist/firefox",
+    "test:firefox": "npm run build:firefox && node scripts/smoke/firefox.mjs",
+    "sign:firefox": "npm run build:firefox && npx --yes web-ext@10.8.0 sign --channel unlisted --source-dir dist/firefox --artifacts-dir dist"
   }
 }

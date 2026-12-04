@@ -5,6 +5,7 @@ import {
   suspendIdleTabs,
   suspendOtherTabs,
   suspendTab,
+  suspendTabs,
 } from './suspender.js';
 
 const SWEEP_ALARM = 'idle-sweep';
@@ -16,6 +17,11 @@ const MENU = {
   others: 'suspend-others',
 };
 
+// Firefox exposes its richer `menus` API (tab strip context, onShown);
+// Chromium only has `contextMenus`.
+const menus = globalThis.browser?.menus ?? chrome.contextMenus;
+const TAB_CONTEXT = menus.ContextType?.TAB; // Firefox only: the tab strip menu.
+
 // ---------------------------------------------------------------- setup ---
 
 async function ensureAlarm() {
@@ -26,11 +32,11 @@ async function ensureAlarm() {
 }
 
 function createMenus() {
-  chrome.contextMenus.removeAll(() => {
-    const contexts = ['page', 'action'];
-    chrome.contextMenus.create({ id: MENU.tab, title: 'Suspend this tab', contexts });
-    chrome.contextMenus.create({ id: MENU.group, title: "Suspend this tab's group", contexts });
-    chrome.contextMenus.create({ id: MENU.others, title: 'Suspend other tabs in window', contexts });
+  menus.removeAll(() => {
+    const contexts = ['page', 'action', ...(TAB_CONTEXT ? [TAB_CONTEXT] : [])];
+    menus.create({ id: MENU.tab, title: 'Suspend tab', contexts });
+    menus.create({ id: MENU.group, title: "Suspend tab's group", contexts });
+    menus.create({ id: MENU.others, title: 'Suspend other tabs in window', contexts });
   });
 }
 
@@ -47,11 +53,19 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === SWEEP_ALARM) suspendIdleTabs();
 });
 
+// If the tab is part of a multi-tab selection (Ctrl/Shift+click in the tab
+// strip), act on the whole selection.
+async function selectionOf(tab) {
+  if (!tab.highlighted) return [tab.id];
+  const selected = await chrome.tabs.query({ windowId: tab.windowId, highlighted: true });
+  return selected.length > 1 ? selected.map((t) => t.id) : [tab.id];
+}
+
 async function runAction(action, tab) {
   if (!tab?.id) return 0;
   switch (action) {
     case MENU.tab:
-      return suspendTab(tab.id);
+      return suspendTabs(await selectionOf(tab));
     case MENU.group:
       return suspendGroup(tab.groupId);
     case MENU.others:
@@ -61,7 +75,7 @@ async function runAction(action, tab) {
   }
 }
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+menus.onClicked.addListener((info, tab) => {
   runAction(info.menuItemId, tab);
 });
 
@@ -70,20 +84,33 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   runAction(command, tab);
 });
 
-// Grey out "Suspend this tab's group" when the current tab is not grouped.
-async function refreshGroupMenu(tabId) {
-  try {
-    const tab = await chrome.tabs.get(tabId);
-    await chrome.contextMenus.update(MENU.group, { enabled: tab.groupId !== NO_GROUP });
-  } catch {
-    // Tab closed or menu not created yet.
-  }
+// Grey out "Suspend tab's group" when the tab is not grouped.
+function setGroupItemEnabled(tab) {
+  return menus.update(MENU.group, { enabled: tab.groupId !== NO_GROUP });
 }
 
-chrome.tabs.onActivated.addListener(({ tabId }) => refreshGroupMenu(tabId));
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if ('groupId' in changeInfo && tab.active) refreshGroupMenu(tabId);
-});
+if (menus.onShown) {
+  // Firefox: decide when the menu opens, for the tab that was right-clicked
+  // (which is not necessarily the active one).
+  menus.onShown.addListener(async (info, tab) => {
+    if (!tab) return;
+    await setGroupItemEnabled(tab);
+    menus.refresh();
+  });
+} else {
+  // Chromium: the menu always refers to the active tab; track it.
+  const refresh = async (tabId) => {
+    try {
+      await setGroupItemEnabled(await chrome.tabs.get(tabId));
+    } catch {
+      // Tab closed or menu not created yet.
+    }
+  };
+  chrome.tabs.onActivated.addListener(({ tabId }) => refresh(tabId));
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if ('groupId' in changeInfo && tab.active) refresh(tabId);
+  });
+}
 
 // ------------------------------------------------ messages from the popup ---
 

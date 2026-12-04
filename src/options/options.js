@@ -47,7 +47,10 @@ $('whitelist').addEventListener('change', () => {
 });
 
 $('shortcuts').addEventListener('click', () => {
-  chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  // Firefox has an API for its shortcut settings; Chromium has a page.
+  const commands = globalThis.browser?.commands ?? chrome.commands;
+  if (commands.openShortcutSettings) commands.openShortcutSettings();
+  else chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
 });
 
 load();
