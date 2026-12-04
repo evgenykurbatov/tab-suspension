@@ -54,8 +54,36 @@ stays installed across browser restarts.
    shortcuts at `chrome://extensions/shortcuts`.
 
 The browser runs the extension straight from that folder, so don't move or
-delete it. To update, pull the new code, run the same build command again, and
-click the reload ↻ button on the extension's card. Settings are kept.
+delete it.
+
+### Updating
+
+Unpacked extensions don't update automatically. To install a new version:
+
+1. Get the new code, in the folder you cloned:
+
+   ```sh
+   cd tab-suspension
+   git pull
+   ```
+
+2. Rebuild into the **same** install folder:
+
+   ```sh
+   npm run build:chromium -- --out ~/Extensions/tab-suspension-chromium
+   ```
+
+3. Open `chrome://extensions` and click the reload ↻ button on the Tab
+   Suspension card. Restarting the browser also picks up the new version.
+
+The version number on the card shows which version is loaded. Because the
+folder path stays the same, the browser treats the update as the same
+extension, so you keep your settings, whitelist, shortcuts and pinned toolbar
+icon. Suspended tabs stay suspended and tabs marked "Never auto-suspend" keep
+that mark: both states belong to the browser, not the extension.
+
+If you load a *different* folder instead, the browser installs a separate
+extension with default settings. Remove the old one from `chrome://extensions`.
 
 Why a separate folder: `dist/chromium` is a working folder that gets rebuilt
 during development, for example by `npm run test:chromium`, and an extension
