@@ -1,6 +1,6 @@
 {
   "name": "tab-suspension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Browser extensions that suspend tabs using the native tab discarding API.",
   "engines": {

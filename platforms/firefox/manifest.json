@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tab Suspension",
   "short_name": "Tab Suspension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Suspend (discard) tabs with the browser's native API: single tabs, whole tab groups, or automatically after an idle period.",
   "browser_specific_settings": {
     "gecko": {
