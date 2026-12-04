@@ -33,6 +33,39 @@ Details:
 - In current Chromium, discarding a tab gives it a new tab ID
   (`tabs.onReplaced`).
 
+## Installation
+
+The extension isn't in the Chrome Web Store, so you load it unpacked. This
+works in Chromium, Chrome, Brave, Vivaldi, Edge and Opera, and the extension
+stays installed across browser restarts.
+
+1. Get the code and build it into a folder **outside the repo**. You need
+   Node.js 20 or newer.
+
+   ```sh
+   git clone https://github.com/evgenykurbatov/tab-suspension.git
+   cd tab-suspension
+   npm run build:chromium -- --out ~/Extensions/tab-suspension-chromium
+   ```
+
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select `~/Extensions/tab-suspension-chromium`.
+4. Optionally, pin the toolbar icon from the puzzle-piece menu, and change the
+   shortcuts at `chrome://extensions/shortcuts`.
+
+The browser runs the extension straight from that folder, so don't move or
+delete it. To update, pull the new code, run the same build command again, and
+click the reload ↻ button on the extension's card. Settings are kept.
+
+Why a separate folder: `dist/chromium` is a working folder that gets rebuilt
+during development, for example by `npm run test:chromium`, and an extension
+installed from there changes whenever that happens. The install folder changes
+only when you rebuild it.
+
+> Snap-packaged Chromium cannot read hidden folders directly in your home
+> directory (such as `~/.local`), so use a visible folder like
+> `~/Extensions`.
+
 ## Layout
 
 ```
@@ -48,15 +81,14 @@ Requires Node.js 20 or newer (`.nvmrc` pins 26). There are no npm dependencies.
 
 ```sh
 npm run check            # syntax-check scripts, verify referenced files exist
-npm run build:chromium   # -> dist/chromium
+npm run build:chromium   # -> dist/chromium   (add `-- --out <dir>` for another folder)
 npm run pack:chromium    # -> dist/tab-suspension-chromium-<version>.zip
 npm run test:chromium    # end-to-end smoke test in headless Chromium (~75 s)
 npm run icons            # regenerate src/icons/*.png
 ```
 
-To try it, open `chrome://extensions`, enable *Developer mode*, then use *Load
-unpacked* and select `dist/chromium`. Run the build again after editing `src/`,
-then press reload on the extension card.
+During development you can load `dist/chromium` unpacked as a second copy of
+the extension: rebuild after editing `src/`, then press reload on its card.
 
 The smoke test launches `chromium` (override it with `CHROME_BIN`) with the
 built extension loaded. It checks single-tab, group and active-tab suspension,
